@@ -1,0 +1,68 @@
+{
+  "qid": "1729384756201938475",
+  "query": "\u5317\u4eac\u660e\u5929\u5929\u6c14\u600e\u4e48\u6837",
+  "timestamp": 1764512345678,
+  "latency_ms": 832.5,
+  "is_cached": false,
+  "experiment": null,
+  "tags": [
+    "weather",
+    "zh-CN",
+    "search",
+    "answer"
+  ],
+  "answer": "## \u7ed3\u8bba\n\n\u5317\u4eac\u660e\u5929**\u5c0f\u96e8\u8f6c\u591a\u4e91**\uff0c\u6700\u9ad8 12\u2103\u3002\n\n- \u51fa\u884c\uff1a\u5efa\u8bae\u5e26\u4f1e\n- \u7a7f\u8863\uff1a\u8584\u5916\u5957\n\n| \u65f6\u6bb5 | \u5929\u6c14 | \u6e29\u5ea6 |\n| --- | --- | --- |\n| \u4e0a\u5348 | \u5c0f\u96e8 | 8\u2103 |\n| \u4e0b\u5348 | \u591a\u4e91 | 12\u2103 |\n\n> \u6570\u636e\u6765\u6e90\uff1a[\u4e2d\u56fd\u5929\u6c14\u7f51](https://www.weather.com.cn)",
+  "raw_prompt": "\u7cfb\u7edf\uff1a\u4f60\u662f\u5929\u6c14\u52a9\u624b\\n\u7528\u6237\uff1a\u5317\u4eac\u660e\u5929\u5929\u6c14\u600e\u4e48\u6837\\n\u8bf7\u5206\u70b9\u56de\u7b54\uff0c\u5e76\u7ed9\u51fa\\\"\u51fa\u884c\u5efa\u8bae\\\"\\n",
+  "extra_info": "{\"model\": \"model-a\", \"temperature\": 0.7, \"tokens\": {\"input\": 512, \"output\": 236}}",
+  "references": [
+    {
+      "rank": 1,
+      "title": "\u5317\u4eac\u5929\u6c14\u9884\u62a5",
+      "url": "https://www.weather.com.cn/weather/101010100.shtml",
+      "score": 0.93
+    },
+    {
+      "rank": 2,
+      "title": "\u4e2d\u592e\u6c14\u8c61\u53f0",
+      "url": "https://www.nmc.cn/",
+      "score": 0.81
+    },
+    {
+      "rank": 3,
+      "title": "\u58a8\u8ff9\u5929\u6c14",
+      "url": "https://tianqi.moji.com/",
+      "score": 0.66
+    }
+  ],
+  "debug": {
+    "intent": {
+      "hit": true,
+      "name": "weather",
+      "slots": {
+        "city": "\u5317\u4eac",
+        "date": "\u660e\u5929"
+      }
+    },
+    "rerank": {
+      "strategy": "rerank_v3",
+      "candidates": 48,
+      "kept": 3,
+      "notes": "\u591a\u6e90\u53bb\u91cd\u540e\u4fdd\u7559 3 \u6761"
+    },
+    "trace": [
+      {
+        "stage": "retrieve",
+        "cost": 120
+      },
+      {
+        "stage": "rerank",
+        "cost": 45
+      },
+      {
+        "stage": "generate",
+        "cost": 667,
+        "error": null
+      }
+    ]
+  }
+}

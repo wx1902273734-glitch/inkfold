@@ -1,0 +1,285 @@
+<!doctype html>
+<!--
+  Inkfold 落地页 · 单文件，零依赖，可双击打开。
+  更新只改下面的 SITE 对象：版本、下载链接、更新条目。
+-->
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Inkfold · 把源码折成读得懂的文档</title>
+<meta name="description" content="Inkfold 是本地优先的 macOS Markdown 与 JSON 阅读编辑器：左边是源码，右边是读得懂的文档。">
+<link rel="icon" href="assets/icon.png">
+<style>
+  :root {
+    --paper: #FAF6EC; --paper-2: #F0EADB; --ink: #26231D; --muted: #6E675A; --rule: #E6DFCF;
+    --accent: #3B5F86; --rust: #9A4A20; --night: #1C1E1B; --night-ink: #E3E5DF; --night-muted: #A2A79E;
+    --serif: "Songti SC", "Noto Serif SC", "Source Han Serif SC", Georgia, serif;
+    --sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", sans-serif;
+    --mono: ui-monospace, "SF Mono", Menlo, monospace;
+  }
+  * { box-sizing: border-box; }
+  html { background: var(--paper); color: var(--ink); }
+  body { margin: 0; font: 17px/1.75 var(--sans); -webkit-font-smoothing: antialiased; }
+  a { color: inherit; }
+  .wrap { width: min(1120px, calc(100% - 48px)); margin: 0 auto; }
+  h1, h2, h3 { font-family: var(--serif); font-weight: 600; letter-spacing: -0.01em; text-wrap: pretty; }
+  p { text-wrap: pretty; }
+  code { font: 0.86em var(--mono); background: var(--paper-2); padding: .1em .35em; border-radius: 4px; }
+
+  /* nav */
+  nav { display: flex; align-items: center; justify-content: space-between; height: 64px; border-bottom: 1px solid var(--rule); }
+  .brand { display: flex; align-items: center; gap: 10px; font: 600 18px var(--serif); text-decoration: none; }
+  .brand img { width: 28px; height: 28px; }
+  nav .links { display: flex; gap: 22px; font-size: 14px; color: var(--muted); }
+  nav .links a { text-decoration: none; }
+  nav .links a:hover { color: var(--ink); }
+
+  /* hero */
+  .hero { padding: 72px 0 56px; }
+  .eyebrow { font-size: 13px; color: var(--muted); letter-spacing: .04em; }
+  .hero h1 { font-size: clamp(40px, 6vw, 64px); line-height: 1.18; margin: 10px 0 18px; }
+  .hero .lede { font-size: 19px; color: var(--muted); max-width: 34em; margin: 0 0 30px; }
+  .actions { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+  .btn { display: inline-flex; align-items: center; gap: 8px; height: 46px; padding: 0 22px; border-radius: 999px;
+         font: 600 15px var(--sans); text-decoration: none; transition: transform .12s ease-out, background .12s; }
+  .btn:active { transform: scale(.97); }
+  .btn.primary { background: var(--ink); color: var(--paper); }
+  .btn.primary:hover { background: #3a362e; }
+  .btn.ghost { border: 1px solid var(--rule); }
+  .btn.ghost:hover { background: var(--paper-2); }
+  .meta { font-size: 13px; color: var(--muted); }
+
+  /* the fold: raw on the left, readable on the right */
+  .fold { display: grid; grid-template-columns: 1fr 1fr; margin-top: 52px; border: 1px solid var(--rule); border-radius: 14px;
+          overflow: hidden; background: #fff; box-shadow: 0 30px 60px -40px rgba(38, 35, 29, .35); }
+  .fold > div { padding: 26px 28px 30px; min-width: 0; }
+  .fold .raw { background: #22211D; color: #CFC8B8; font: 13px/1.7 var(--mono); position: relative; }
+  .fold .raw::after { content: ""; position: absolute; top: 0; right: 0; bottom: 0; width: 1px; background: linear-gradient(#5a554a, #2c2a25); }
+  .fold .label { font: 600 11.5px var(--sans); letter-spacing: .08em; text-transform: uppercase; margin-bottom: 14px; }
+  .fold .raw .label { color: #8C8575; }
+  .fold .raw pre { margin: 0; white-space: pre-wrap; word-break: break-all; }
+  .k { color: #9DB7D6; } .s { color: #D8A07A; } .n { color: #B5C99A; }
+  .fold .read { background: var(--paper); }
+  .fold .read .label { color: var(--muted); }
+  .fold .read .q { font: 600 15px var(--sans); color: var(--muted); margin-bottom: 4px; }
+  .fold .read h3 { font-size: 24px; margin: 0 0 10px; }
+  .fold .read ul { margin: 0 0 12px; padding-left: 1.2em; }
+  .fold .read li { margin: 3px 0; }
+  .fold .read blockquote { margin: 0; padding-left: 12px; border-left: 3px solid var(--accent); color: var(--muted); }
+  .tagrow { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+  .tag { font: 500 12px var(--sans); color: var(--muted); background: var(--paper-2); padding: 1px 8px; border-radius: 4px; }
+
+  /* sections */
+  section { padding: 76px 0; border-top: 1px solid var(--rule); }
+  .sec-head { display: grid; grid-template-columns: 300px 1fr; gap: 48px; align-items: start; }
+  .sec-head h2 { font-size: 32px; line-height: 1.3; margin: 0; }
+  .sec-head .kicker { font-size: 13px; color: var(--muted); margin-bottom: 8px; }
+  .sec-head p { margin: 0; color: var(--muted); }
+  .shot { margin-top: 36px; border-radius: 12px; overflow: hidden; border: 1px solid var(--rule);
+          box-shadow: 0 24px 50px -36px rgba(38, 35, 29, .4); }
+  .shot img { display: block; width: 100%; height: auto; }
+  .points { display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; margin-top: 30px; }
+  .points div { border-top: 1px solid var(--ink); padding-top: 12px; }
+  .points b { display: block; font: 600 15px var(--sans); margin-bottom: 4px; }
+  .points span { font-size: 15px; color: var(--muted); }
+
+  table.map { width: 100%; border-collapse: collapse; margin-top: 30px; font-size: 15px; }
+  table.map th { text-align: left; font: 600 12.5px var(--sans); color: var(--muted); padding: 0 0 10px; border-bottom: 1px solid var(--ink); }
+  table.map td { padding: 13px 16px 13px 0; border-bottom: 1px solid var(--rule); vertical-align: baseline; }
+  table.map td:first-child { font: 13px var(--mono); color: var(--rust); width: 44%; word-break: break-all; }
+
+  /* install */
+  .install { background: var(--night); color: var(--night-ink); border-radius: 18px; padding: 52px 56px; margin: 0 0 76px;
+             display: grid; grid-template-columns: 1fr 1fr; gap: 48px; }
+  .install h2 { font-size: 34px; margin: 0 0 10px; }
+  .install p { color: var(--night-muted); margin: 0 0 24px; }
+  .install .btn.primary { background: var(--paper); color: var(--ink); }
+  .install .btn.primary:hover { background: #fff; }
+  .install .btn.ghost { border-color: #3A3E38; color: var(--night-ink); }
+  .install .btn.ghost:hover { background: #262924; }
+  .install ol { margin: 0; padding: 0; list-style: none; counter-reset: step; }
+  .install li { counter-increment: step; position: relative; padding: 0 0 18px 40px; color: var(--night-muted); font-size: 15px; }
+  .install li::before { content: counter(step); position: absolute; left: 0; top: 1px; width: 24px; height: 24px; border-radius: 50%;
+                        border: 1px solid #4A4F47; color: var(--night-ink); font: 600 12px/22px var(--sans); text-align: center; }
+  .install li b { color: var(--night-ink); font-weight: 600; }
+  .install code { background: #262924; color: var(--night-ink); }
+  .install pre { margin: 6px 0 0; padding: 12px 14px; background: #262924; border-radius: 8px; color: var(--night-ink);
+                 font: 12.5px/1.6 var(--mono); white-space: pre; overflow-x: auto; }
+
+  .changes { margin-top: 26px; }
+  .changes div { display: grid; grid-template-columns: 170px 1fr; gap: 24px; padding: 14px 0; border-bottom: 1px solid var(--rule); font-size: 15px; }
+  .changes b { font: 600 14px var(--sans); }
+  .changes span { color: var(--muted); }
+
+  footer { padding: 28px 0 48px; font-size: 13px; color: var(--muted); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+
+  @media (max-width: 820px) {
+    body { font-size: 16px; }
+    .wrap { width: calc(100% - 32px); }
+    nav .links a:not(:last-child) { display: none; }
+    .hero { padding-top: 44px; }
+    .fold, .sec-head, .install, .points { grid-template-columns: 1fr; }
+    .fold .raw::after { display: none; }
+    .sec-head { gap: 12px; }
+    .install { padding: 36px 24px; gap: 28px; }
+    .changes div { grid-template-columns: 1fr; gap: 2px; }
+  }
+  @media (prefers-reduced-motion: reduce) { .btn { transition: none; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav>
+    <a class="brand" href="#"><img src="assets/icon.png" alt="">Inkfold</a>
+    <div class="links">
+      <a href="#json">JSON</a>
+      <a href="#compare">评测对比</a>
+      <a href="#install">安装</a>
+      <a data-link="repo" href="#">GitHub ↗</a>
+    </div>
+  </nav>
+
+  <header class="hero">
+    <div class="eyebrow" data-text="eyebrow"></div>
+    <h1>把源码折成<br>读得懂的文档。</h1>
+    <p class="lede">Inkfold 是本地优先的 macOS 编辑器。Markdown 边写边看；JSON 里的转义、嵌套和 Markdown 字段，在右侧直接还原成能读的内容。</p>
+    <div class="actions">
+      <a class="btn primary" data-link="download" href="#">下载 DMG</a>
+      <a class="btn ghost" data-link="repo" href="#">查看源码</a>
+      <span class="meta" data-text="requirement"></span>
+    </div>
+
+    <div class="fold" aria-label="同一段 JSON 的原文与 Inkfold 预览">
+      <div class="raw">
+        <div class="label">answer.json · 原文</div>
+<pre>{
+  <span class="k">"query"</span>: <span class="s">"\u5468\u672b\u53bb\u676d\u5dde\u600e\u4e48\u5b89\u6392"</span>,
+  <span class="k">"total_ms"</span>: <span class="n">12400</span>,
+  <span class="k">"answer"</span>: <span class="s">"## \u4e00\u65e5\u5b89\u6392\n\n- **\u4e0a\u5348**\uff1a\u897f\u6e56\u65ad\u6865\n- **\u4e2d\u5348**\uff1a\u77e5\u5473\u89c2\u7247\u513f\u5ddd\n- **\u4e0b\u5348**\uff1a\u7075\u9690\u5bfa\n\n&gt; \u5468\u672b\u4eba\u591a\uff0c\u5730\u94c1\u66f4\u7701\u65f6\u95f4\u3002"</span>
+}</pre>
+      </div>
+      <div class="read">
+        <div class="label">Inkfold 预览</div>
+        <div class="q">query · 周末去杭州怎么安排</div>
+        <div class="tagrow"><span class="tag">total_ms 12.4 秒</span><span class="tag">answer · Markdown</span></div>
+        <h3>一日安排</h3>
+        <ul>
+          <li><b>上午</b>：西湖断桥</li>
+          <li><b>中午</b>：知味观片儿川</li>
+          <li><b>下午</b>：灵隐寺</li>
+        </ul>
+        <blockquote>周末人多，地铁更省时间。</blockquote>
+      </div>
+    </div>
+  </header>
+
+  <section id="markdown">
+    <div class="sec-head">
+      <div><div class="kicker">Markdown</div><h2>写在左边，<br>改在右边。</h2></div>
+      <p>编辑、分屏、阅读一键切换。在预览里选中文字就能加粗、改列表，左侧源码同步高亮，⌘Z 可撤销。表格在预览里拖动调宽，导出 HTML 和 A4 PDF。</p>
+    </div>
+    <div class="shot"><img src="assets/markdown.jpg" alt="Inkfold 分屏编辑 Markdown，左侧源码，右侧预览" loading="lazy"></div>
+    <div class="points">
+      <div><b>预览内改格式</b><span>选中预览里的字，直接改 Markdown 标记，选区保持不动。</span></div>
+      <div><b>八种纸张</b><span>米白、宣纸、牛皮纸、豆沙绿，还有两种夜读纸。</span></div>
+      <div><b>普通文件</b><span>文件始终是纯文本，换任何编辑器都能继续打开。</span></div>
+    </div>
+  </section>
+
+  <section id="json">
+    <div class="sec-head">
+      <div><div class="kicker">JSON / JSON Lines</div><h2>不用再<br>读转义字符。</h2></div>
+      <p>打开 <code>.json</code> 或 <code>.jsonl</code>，右侧是一棵可折叠的结构树。字段内容会按它本来的样子显示，大纲列出顶层字段和记录，点一下就跳到对应位置。</p>
+    </div>
+    <div class="shot"><img src="assets/json.jpg" alt="Inkfold 打开 JSON：左侧是带 Unicode 转义的源码，右侧是解码后的结构树和排好版的 Markdown 字段" loading="lazy"></div>
+    <table class="map">
+      <thead><tr><th>JSON 里是</th><th>Inkfold 里看到的</th></tr></thead>
+      <tbody data-list="translations"></tbody>
+    </table>
+  </section>
+
+  <section id="compare">
+    <div class="sec-head">
+      <div><div class="kicker">评测对比</div><h2>同一个问题，<br>并排看回答。</h2></div>
+      <p>如果 JSON 里是多个模型或产品对同一批问题的回答，预览顶部会自动出现对比视图：每题一行，每个来源一列，列头是耗时，空回答和失败状态会标出来。下面保留完整数据。</p>
+    </div>
+    <div class="shot"><img src="assets/compare.jpg" alt="Inkfold 对比视图：两道题，模型 A 与模型 B 的回答并排显示" loading="lazy"></div>
+    <div class="points">
+      <div><b>按字段名识别</b><span>问题取 <code>query_id</code> / <code>query</code>，来源取 <code>model</code> / <code>site_name</code>，回答取 <code>response_md</code> / <code>answer</code>。</span></div>
+      <div><b>窄窗也能读</b><span>窗口变窄时列自动堆叠，分屏时也不会横向溢出。</span></div>
+      <div><b>识别不到就退回</b><span>不像评测导出的文件，照常显示结构树。</span></div>
+    </div>
+  </section>
+
+  <div class="install" id="install">
+    <div>
+      <h2>安装 Inkfold</h2>
+      <p data-text="requirement"></p>
+      <div class="actions">
+        <a class="btn primary" data-link="download" href="#">下载 DMG</a>
+        <a class="btn ghost" data-link="repo" href="#">GitHub</a>
+      </div>
+    </div>
+    <ol>
+      <li><b>拖进「应用程序」。</b>打开 DMG，把 Inkfold 拖到 Applications。</li>
+      <li><b>第一次右键打开。</b>安装包没有经过 Apple 公证，macOS 会拦截。在「应用程序」里右键 Inkfold →「打开」→「打开」。仍被拦截时，到「系统设置 → 隐私与安全性」点「仍要打开」。</li>
+      <li><b>或者从源码构建。</b>
+<pre>git clone https://github.com/wx1902273734-glitch/inkfold
+cd inkfold && swift run Inkfold</pre></li>
+    </ol>
+  </div>
+
+  <section id="changes" style="border-top:0;padding-top:0">
+    <div class="sec-head">
+      <div><div class="kicker">更新记录</div><h2>最近的改动</h2></div>
+      <p>完整记录见仓库里的 <a data-link="changelog" href="#">CHANGELOG.md</a>。</p>
+    </div>
+    <div class="changes" data-list="changes"></div>
+  </section>
+
+  <footer>
+    <span>Inkfold · Ink（书写）+ fold（编辑、预览与大纲像折页展开）</span>
+    <span data-text="version"></span>
+  </footer>
+</div>
+
+<script>
+  // 更新只改这里。
+  const SITE = {
+    version: "1.0.0 (22)",
+    requirement: "Apple Silicon · macOS 14 或更新版本 · 免费",
+    eyebrow: "macOS · Markdown · JSON · 本地优先",
+    links: {
+      repo: "https://github.com/wx1902273734-glitch/inkfold",
+      download: "https://github.com/wx1902273734-glitch/inkfold/releases/latest",
+      changelog: "https://github.com/wx1902273734-glitch/inkfold/blob/main/CHANGELOG.md",
+    },
+    translations: [
+      ["\"\\u5317\\u4eac\"", "北京"],
+      ["\"## 结论\\n\\n- **小雨**\"", "排好版的标题和列表"],
+      ["\"第一行\\\\n第二行\"（转义了两次）", "真正的换行，并标注「已还原转义」"],
+      ["\"{\\\"model\\\": \\\"A\\\", \\\"tokens\\\": 512}\"", "展开成子树"],
+      ["<present_files>{…}</present_files>", "文本里的内嵌结构，就地展开"],
+      ["[{…}, {…}]（字段相同的对象）", "一张表格"],
+      ["\"total_ms\": 883087", "883087 · 14 分 43 秒"],
+      ["\"error\": null, \"warning\": null …", "收成一行「N 个空字段」"],
+    ],
+    changes: [
+      ["1.0.0 (22) · 12-01", "对比列头显示 1 秒以内的耗时；单行回答里的行内代码按 Markdown 排版。"],
+      ["1.0.0 (21) · 11-30", "评测对比视图：按问题分组、按来源分列。"],
+      ["1.0.0 (20) · 11-30", "空字段归并、重复正文折叠、记录标题进大纲、内嵌标签 JSON、时长与时间戳提示。"],
+      ["1.0.0 (19) · 11-30", "支持 JSON 与 JSON Lines：结构树、内容转译、大纲、错误定位、格式化。"],
+    ],
+  };
+
+  const esc = s => s.replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  document.querySelectorAll("[data-link]").forEach(a => { a.href = SITE.links[a.dataset.link]; if (a.dataset.link !== "download") a.target = "_blank"; });
+  document.querySelectorAll("[data-text]").forEach(el => { el.textContent = el.dataset.text === "version" ? "版本 " + SITE.version : SITE[el.dataset.text]; });
+  document.querySelector('[data-list="translations"]').innerHTML =
+    SITE.translations.map(([raw, shown]) => `<tr><td>${esc(raw)}</td><td>${esc(shown)}</td></tr>`).join("");
+  document.querySelector('[data-list="changes"]').innerHTML =
+    SITE.changes.map(([when, what]) => `<div><b>${esc(when)}</b><span>${esc(what)}</span></div>`).join("");
+</script>
+</body>
+</html>

@@ -1,0 +1,50 @@
+{
+  "run_id": "demo-1130",
+  "name": "\u6a21\u578b A / \u6a21\u578b B \u00b7 2 \u9898",
+  "results": [
+    {
+      "model": "\u6a21\u578b A",
+      "query_id": "q1",
+      "query": "\u5468\u672b\u53bb\u676d\u5dde\u73a9\u4e00\u5929\u600e\u4e48\u5b89\u6392",
+      "response_md": "## \u4e00\u65e5\u5b89\u6392\n\n- **\u4e0a\u5348**\uff1a\u897f\u6e56\u65ad\u6865 \u2192 \u767d\u5824\uff0c\u4eba\u5c11\u9002\u5408\u62cd\u7167\n- **\u4e2d\u5348**\uff1a\u77e5\u5473\u89c2\u5403\u7247\u513f\u5ddd\n- **\u4e0b\u5348**\uff1a\u7075\u9690\u5bfa\uff0c\u5efa\u8bae 15 \u70b9\u524d\u8fdb\u5c71\u95e8\n\n> \u5468\u672b\u4eba\u591a\uff0c\u5730\u94c1\u51fa\u884c\u66f4\u7701\u65f6\u95f4\u3002",
+      "ttft_ms": 1830,
+      "total_ms": 12400,
+      "status": "ok",
+      "error": null,
+      "share_url": null
+    },
+    {
+      "model": "\u6a21\u578b B",
+      "query_id": "q1",
+      "query": "\u5468\u672b\u53bb\u676d\u5dde\u73a9\u4e00\u5929\u600e\u4e48\u5b89\u6392",
+      "response_md": "\u5468\u672b\u53bb\u676d\u5dde\u53ef\u4ee5\u8fd9\u6837\u5b89\u6392\uff1a\n\n1. \u4e0a\u5348\u901b\u897f\u6e56\uff0c\u6cbf\u5317\u5c71\u8857\u8d70\u5230\u5cb3\u5e99\n2. \u4e0b\u5348\u53bb\u826f\u6e1a\u53e4\u57ce\u9057\u5740\u516c\u56ed\n3. \u665a\u4e0a\u56de\u6e56\u6ee8\u6b65\u884c\u8857\u5403\u996d\n\n\u9700\u8981\u6211\u6309\u9884\u7b97\u518d\u7ec6\u5316\u5417\uff1f",
+      "ttft_ms": 2410,
+      "total_ms": 9800,
+      "status": "ok",
+      "error": null,
+      "share_url": null
+    },
+    {
+      "model": "\u6a21\u578b A",
+      "query_id": "q2",
+      "query": "Python \u600e\u4e48\u8bfb\u53d6 JSON \u6587\u4ef6",
+      "response_md": "```python\nimport json\n\nwith open(\"data.json\", encoding=\"utf-8\") as f:\n    data = json.load(f)\n```\n\n`json.load` \u8bfb\u6587\u4ef6\uff0c`json.loads` \u8bfb\u5b57\u7b26\u4e32\u3002",
+      "ttft_ms": 950,
+      "total_ms": 6100,
+      "status": "ok",
+      "error": null,
+      "share_url": null
+    },
+    {
+      "model": "\u6a21\u578b B",
+      "query_id": "q2",
+      "query": "Python \u600e\u4e48\u8bfb\u53d6 JSON \u6587\u4ef6",
+      "response_md": "\u7528\u6807\u51c6\u5e93 `json` \u5373\u53ef\uff1a`json.load(f)` \u8fd4\u56de dict \u6216 list\u3002\u4e2d\u6587\u4e71\u7801\u65f6\u8bb0\u5f97\u6307\u5b9a `encoding=\"utf-8\"`\u3002",
+      "ttft_ms": 1200,
+      "total_ms": 4300,
+      "status": "ok",
+      "error": null,
+      "share_url": null
+    }
+  ]
+}
