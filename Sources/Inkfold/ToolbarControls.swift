@@ -8,6 +8,8 @@ enum ToolbarPanel: String {
 struct ToolbarPanelToggle<Panel: View>: View {
     let panel: ToolbarPanel
     let title: String
+    /// Two-character caption shown under the icon in "Icon and Text" mode; equal captions keep the items evenly spaced.
+    var caption: String?
     let symbol: String
     @Binding var open: ToolbarPanel?
     @ViewBuilder let content: () -> Panel
@@ -21,7 +23,7 @@ struct ToolbarPanelToggle<Panel: View>: View {
         )
         Toggle(isOn: presented) {
             Label {
-                Text(title)
+                Text(caption ?? title)
             } icon: {
                 // "textformat" switches to a localized glyph (格式) under Chinese; keep the Latin Aa.
                 Image(systemName: symbol)

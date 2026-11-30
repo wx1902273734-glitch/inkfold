@@ -33,6 +33,13 @@ let looseTable = MarkdownRenderer.blocks(from: "| A | B |\n|-|-|\n| one<br/>two 
 check(looseTable.contains("<table>"), "loose table separator rendering")
 check(looseTable.contains("one<br>two"), "safe table line break rendering")
 
+let kuTable = MarkdownRenderer.blocks(from: "|<b>模块</b>|<b>说明</b>|空|\n|-|-|-|\n|入口|<p><code>新增</code><b>反问</b></p><ul><li><b>时机：</b>回答后</li></ul>||")
+check(kuTable.contains("<th class=\"col-short\"><b>模块</b></th>") && kuTable.contains("<td class=\"rich\"><p><code>新增</code><b>反问</b></p><ul><li><b>时机：</b>回答后</li></ul></td>"),
+      "balanced formatting tags in table cells render as HTML")
+check(kuTable.contains("<th class=\"col-blank\">空</th>"), "columns blank in every row are marked")
+check(MarkdownRenderer.blocks(from: "正文 <b>粗</b> 和 <p>段</p>").contains("<b>粗</b> 和 &lt;p&gt;段&lt;/p&gt;"), "block tags stay escaped outside tables")
+check(MarkdownRenderer.blocks(from: "用 <b> 标签加粗").contains("&lt;b&gt;"), "unbalanced tags stay as text")
+check(MarkdownRenderer.blocks(from: "|a|\n|-|\n|<b onclick=\"x\">y</b>|").contains("&lt;b onclick"), "tags with attributes stay escaped")
 let unsafeHTML = MarkdownRenderer.blocks(from: "<script>alert('x')</script>")
 check(!unsafeHTML.contains("<script>"), "raw HTML escaping")
 check(unsafeHTML.contains("&lt;script&gt;"), "escaped HTML output")

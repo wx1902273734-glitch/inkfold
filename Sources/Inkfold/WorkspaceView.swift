@@ -417,7 +417,8 @@ struct WorkspaceView: View {
             }
             .pickerStyle(.segmented)
             .labelsHidden()
-            .fixedSize()
+            // The toolbar fixes the height to match the round buttons; extra width gives each segment more room.
+            .frame(width: 168)
             .help("编辑、分屏或阅读")
             .accessibilityIdentifier("inkfold.toolbar.mode")
         }
@@ -451,12 +452,13 @@ struct WorkspaceView: View {
                 state.openPanel = nil
                 DispatchQueue.main.async { chooseImage() }
             } label: {
-                Label("插入图片", systemImage: "photo")
+                Label("图片", systemImage: "photo")
             }
             .labelStyle(.iconOnly)
             .help("插入图片或文件")
+            .accessibilityLabel("插入图片")
             .accessibilityIdentifier("inkfold.toolbar.image")
-            ToolbarPanelToggle(panel: .table, title: "插入表格", symbol: "tablecells", open: $state.openPanel) {
+            ToolbarPanelToggle(panel: .table, title: "插入表格", caption: "表格", symbol: "tablecells", open: $state.openPanel) {
                 TableSizePicker { size in
                     state.openPanel = nil
                     insertTable(size)
@@ -468,7 +470,7 @@ struct WorkspaceView: View {
             ToolbarSpacer(.fixed, placement: .primaryAction)
         }
         ToolbarItemGroup(placement: .primaryAction) {
-            ToolbarPanelToggle(panel: .display, title: "显示设置", symbol: "slider.horizontal.3", open: $state.openPanel) {
+            ToolbarPanelToggle(panel: .display, title: "显示设置", caption: "显示", symbol: "slider.horizontal.3", open: $state.openPanel) {
                 DisplayPanel(
                     editorWidth: Binding(get: { editorWidth }, set: { editorWidth = $0 }),
                     previewWidth: Binding(get: { previewWidth }, set: { previewWidth = $0 }),
@@ -478,7 +480,7 @@ struct WorkspaceView: View {
                     texture: $paperTexture
                 )
             }
-            ToolbarPanelToggle(panel: .share, title: "分享与导出", symbol: "square.and.arrow.up", open: $state.openPanel) {
+            ToolbarPanelToggle(panel: .share, title: "分享与导出", caption: "分享", symbol: "square.and.arrow.up", open: $state.openPanel) {
                 ToolbarMenuPanel(width: 220) {
                     ToolbarMenuRow(title: "导出 HTML…", icon: "chevron.left.forwardslash.chevron.right") {
                         state.openPanel = nil

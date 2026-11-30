@@ -117,12 +117,22 @@ enum MarkdownRenderer {
         table { width: 100%; border-collapse: collapse; margin: 1.25em 0; font-family: inherit; font-size: 0.92em; }
         th, td { padding: 0.62em 0.75em; border: 1px solid \(theme.rule); text-align: left; vertical-align: top; }
         th { background: \(theme.codeBackground); font-weight: 650; }
+        td > p:first-child, th > p:first-child { margin-top: 0; }
+        td p, th p { margin: 0.45em 0; }
+        td ul, td ol { margin: 0.3em 0 0.5em; padding-left: 1.25em; }
+        td li { margin: 0.18em 0; }
+        td li > ul, td li > ol { margin: 0.15em 0; }
+        td code { white-space: nowrap; }
         table[data-custom-width] { table-layout: fixed; }
         table[data-custom-width] th, table[data-custom-width] td { min-width: 0; overflow-wrap: anywhere; }
         @media screen {
             .table-scroll { max-width: 100%; overflow-x: auto; margin: 1.25em 0; }
             .table-scroll table { margin: 0; }
             th, td { min-width: 7em; }
+            th.col-blank, td.col-blank { min-width: 4.5em; }
+            th.col-short, td.col-short { min-width: 5em; }
+            td.rich { min-width: 14em; }
+            th.col-blank, th.col-short { overflow-wrap: normal; }
         }
         .missing-image { display: block; padding: .6em .8em; border: 1px dashed \(theme.rule); color: \(theme.secondary); font-size: .9em; }
         img { display: block; max-width: 100%; height: auto; margin: 1.4em auto; border-radius: 6px; }
@@ -290,9 +300,27 @@ enum MarkdownRenderer {
                     rows.append(tableCells(lines[index]))
                     index += 1
                 }
-                let headHTML = headers.map { "<th>\(inline($0))</th>" }.joined()
+                // Columns left blank in every row (template placeholders) stay narrow instead of taking 7em each.
+                let blank = Set(headers.indices.filter { column in
+                    !rows.isEmpty && rows.allSatisfy { column >= $0.count || $0[column].isEmpty }
+                })
+                // Short label columns give their width to columns holding paragraphs and lists.
+                let plain = { (value: String) in value.replacingOccurrences(of: #"<[^>]+>"#, with: "", options: .regularExpression) }
+                let short = Set(headers.indices.filter { column in
+                    !blank.contains(column) && ([headers] + rows).allSatisfy { column >= $0.count || plain($0[column]).count <= 8 }
+                })
+                func cell(_ tag: String, _ column: Int, _ value: String) -> String {
+                    let html = inline(value, blocks: true)
+                    var classes: [String] = []
+                    if blank.contains(column) { classes.append("col-blank") }
+                    if short.contains(column) { classes.append("col-short") }
+                    if html.contains("<ul>") || html.contains("<ol>") || html.contains("<p>") { classes.append("rich") }
+                    let attribute = classes.isEmpty ? "" : " class=\"\(classes.joined(separator: " "))\""
+                    return "<\(tag)\(attribute)>\(html)</\(tag)>"
+                }
+                let headHTML = headers.enumerated().map { cell("th", $0.offset, $0.element) }.joined()
                 let bodyHTML = rows.map { row in
-                    "<tr>" + row.map { "<td>\(inline($0))</td>" }.joined() + "</tr>"
+                    "<tr>" + row.enumerated().map { cell("td", $0.offset, $0.element) }.joined() + "</tr>"
                 }.joined()
                 var identityAttributes = ""
                 var sizing = ""
@@ -496,7 +524,30 @@ enum MarkdownRenderer {
         }
     }
 
-    private static func inline(_ source: String) -> String {
+    private static let inlineTags = ["b", "strong", "i", "em", "u", "s", "del", "code", "mark", "sub", "sup"]
+    private static let blockTags = ["p", "ul", "ol", "li"]
+
+    /// Restores attribute-free formatting tags that exported documents (such as knowledge-base tables) embed,
+    /// when every such tag in the text is balanced. Anything else, including attributes and scripts, stays escaped.
+    private static func allowingSafeTags(_ value: String, blocks: Bool) -> String {
+        let names = inlineTags + (blocks ? blockTags : [])
+        let pattern = "&lt;(/?)(" + names.joined(separator: "|") + ")&gt;"
+        guard let regex = try? NSRegularExpression(pattern: pattern, options: .caseInsensitive) else { return value }
+        let range = NSRange(location: 0, length: (value as NSString).length)
+        let matches = regex.matches(in: value, range: range)
+        guard !matches.isEmpty else { return value }
+        var depth: [String: Int] = [:]
+        for match in matches {
+            let name = (value as NSString).substring(with: match.range(at: 2)).lowercased()
+            let closing = match.range(at: 1).length > 0
+            depth[name, default: 0] += closing ? -1 : 1
+            if depth[name, default: 0] < 0 { return value }
+        }
+        guard depth.values.allSatisfy({ $0 == 0 }) else { return value }
+        return regex.stringByReplacingMatches(in: value, range: range, withTemplate: "<$1$2>")
+    }
+
+    private static func inline(_ source: String, blocks: Bool = false) -> String {
         var value = escape(source)
         value = replacing(#"!\[([^\]]*)\]\(([^\s)]+)(?:\s+&quot;([^&]*)&quot;)?\)"#, in: value, template: #"<img src="$2" alt="$1">"#)
         value = replacing(#"\[([^\]]+)\]\(([^\s)]+)(?:\s+&quot;([^&]*)&quot;)?\)"#, in: value, template: #"<a href="$2">$1</a>"#)
@@ -506,7 +557,7 @@ enum MarkdownRenderer {
         value = replacing(#"(?<!\*)\*([^*]+)\*(?!\*)"#, in: value, template: #"<em>$1</em>"#)
         value = replacing(#"~~([^~]+)~~"#, in: value, template: #"<del>$1</del>"#)
         value = replacing(#"(?i)&lt;br\s*/?&gt;"#, in: value, template: "<br>")
-        return value
+        return allowingSafeTags(value, blocks: blocks)
     }
 
     private static func replacing(_ pattern: String, in value: String, template: String) -> String {
